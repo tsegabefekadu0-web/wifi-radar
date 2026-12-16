@@ -48,7 +48,9 @@ partial class Radar {
   readonly Dictionary<string,Quality> samplesByName=new Dictionary<string,Quality>();
   internal void RecordQuality(string name,Quality q){samplesByName[name]=q;}
   internal static string Stability(Quality q){
-   if(q==null||q.Loss<0||q.Latency<0||q.Jitter<0)return "Untested";
+   if(q==null)return "Untested";
+   if(q.Loss>=20)return "Unsteady";
+   if(q.Loss<0||q.Latency<0||q.Jitter<0)return "Limited ping data";
    if(q.Loss>=20||q.Latency>=150||q.Jitter>=35||q.LoadedLatency-q.Latency>=150)return "Unsteady";
    if(q.Loss>0||q.Latency>=90||q.Jitter>=20||q.LoadedLatency-q.Latency>=80)return "Variable";
    return "Steady";

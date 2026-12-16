@@ -58,13 +58,12 @@ partial class Radar {
    test.Click+=async delegate{
     if(Busy)return;
     if(app.current.level<0){Connect();return;}
-    SelectPanel(1);
-    await app.RunQuality();
+    await RunDials();
     if(!IsDisposed)RefreshWidget();
    };
    onTop.Click+=delegate{SetPin(!TopMost);};
    small.Click+=delegate{LayoutWidget(!compact);Save();};
-   tips.SetToolTip(test,"Measure download, upload and delay using about 530 KB.");
+   tips.SetToolTip(test,"Measure download, upload and delay using up to 9 MB.");
    tips.SetToolTip(details,"Follow live signal changes as you move. No pins needed.");
    menu.Renderer=new MenuTheme();
    menu.Font=new Font("Segoe UI",10);
@@ -201,9 +200,9 @@ partial class Radar {
   }
   internal static string Rate(double n){
    if(n<0)return "--";
-   if(n<1000)return n.ToString("0")+" B/s";
-   if(n<1000000)return (n/1000).ToString(n<10000?"0.0":"0")+" KB/s";
-   return (n/1000000).ToString("0.00")+" MB/s";
+   double mbps=n*8/1000000;
+   if(mbps>0&&mbps<0.01)return "<0.01 Mbps";
+   return mbps.ToString("0.00")+" Mbps";
   }
  }
 }

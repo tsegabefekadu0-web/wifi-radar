@@ -89,7 +89,7 @@ partial class Radar
         var last=results.FirstOrDefault(r=>r.Network==current.name&&r.AccessPoint==current.id&&current.id!="");
         var q=last==null?null:last.Data;
         Txt(g,"Internet",490,89,122,22,white,true);
-        string caption=measuring?"Checking speed and latency. Stay on this Wi-Fi.":current.level<0?"No Wi-Fi connection":last==null?"Test your connection using about 530 KB of data.":"Last test   /   "+last.When.ToString("MMM d, HH:mm")+"    /    "+Finder.Stability(q);
+        string caption=measuring?"Checking speed and latency. Stay on this Wi-Fi.":current.level<0?"No Wi-Fi connection":last==null?"Test your connection using up to 9 MB of data.":"Last test   /   "+last.When.ToString("MMM d, HH:mm")+"    /    "+Finder.Stability(q);
         Txt(g,caption,490,135,454,14,soft);
         Fill(g,line,490,170,454,1);
         QualityTile(g,490,179,q!=null&&q.PartialDownload?"Download (partial)":"Download",q==null?"--":Value(q.Download," Mbps"),mint);

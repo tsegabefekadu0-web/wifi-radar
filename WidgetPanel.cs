@@ -132,11 +132,11 @@ partial class Radar {
    RefreshActions();Invalidate();
   }
   void RefreshActions(){
-   test.Enabled=!Busy;
+   test.Enabled=!Busy&&!dialsRunning;
    test.Text=app.measuring?"Testing "+Math.Max(0,(Environment.TickCount-app.started)/1000)+" s":app.current.level<0?"Connect":"Test internet";
    test.AccessibleName=test.Text;
    tips.SetToolTip(pin,TopMost?"Unpin widget":"Keep widget on top");
-   tips.SetToolTip(test,app.current.level<0?"Choose an available network":"Measure speed and latency using about 530 KB.");
+   tips.SetToolTip(test,app.current.level<0?"Choose an available network":"Measure speed and latency using up to 9 MB.");
    details.Enabled=!Busy;
    actions[0].Enabled=actions[1].Enabled=app.Enabled;
    actions[2].Enabled=actions[4].Enabled=!Busy;
@@ -185,7 +185,7 @@ partial class Radar {
     g.DrawLine(p,x+6,191,x+6,203);
     g.DrawLines(p,new[]{new Point(x+1,197+sign),new Point(x+6,197+6*sign),new Point(x+11,197+sign)});
    }
-   Type(g,up?"Sending":"Receiving",x+17,186,121,22,13,Muted,true);
+   Type(g,up?"Sending now":"Receiving now",x+17,186,121,22,13,Muted,true);
    Type(g,Rate(up?app.traffic.Up:app.traffic.Down),x-1,205,147,30,20,Ink,true);
   }
   void Live(Graphics g,int q){
@@ -195,13 +195,99 @@ partial class Radar {
     return;
    }
    Type(g,q+"%",16,101,145,57,42,Ink,true);
-   Type(g,q>=80?"Very strong":q>=70?"Strong signal":q>=45?"Fair signal":"Weak signal",19,148,138,24,14,q<45?(dark?C("FFCC87"):C("A24900")):SmallAccent,true);
+   Type(g,"Wi-Fi signal",19,148,138,24,14,q<45?(dark?C("FFCC87"):C("A24900")):SmallAccent,true);
    Spark(g);
    Box(g,new Rectangle(16,180,338,61),13,Surface);
    Fill(g,Rule,184,191,1,38);
    RateColumn(g,32,false);RateColumn(g,201,true);
   }
+  bool dialsRunning;
+  bool estimatedDown;
+  string DialCaption{
+   get{
+    if(dialPhase==0)return dialTime<1400?"Starting up":"Measuring latency";
+    if(dialPhase==1)return downTarget<0?"Measuring download":"Download preview · testing…";
+    return upTarget<0?"Measuring upload":"Upload preview · testing…";
+   }
+  }
+  int dialPhase,dialTime;
+  double dialDown,dialUp,downTarget,upTarget;
+  async System.Threading.Tasks.Task RunDials(){
+   var clock=System.Diagnostics.Stopwatch.StartNew();
+   int last=0;
+   dialTime=dialPhase=0;dialDown=dialUp=0;downTarget=upTarget=-1;
+   dialsRunning=true;
+   estimatedDown=false;
+   var progress=new Progress<Quality.Reading>(value=>{
+    if(!dialsRunning)return;
+    dialPhase=value.Phase;downTarget=value.Down;upTarget=value.Up;
+    estimatedDown=value.Estimated;
+   });
+   using(var cockpit=new Cockpit(this))
+   using(var timer=new System.Windows.Forms.Timer{Interval=16}){
+    timer.Tick+=delegate{
+     dialTime=(int)clock.ElapsedMilliseconds;
+     double ease=1-Math.Exp(-(dialTime-last)/125.0);last=dialTime;
+     dialDown+=(Math.Max(0,downTarget)-dialDown)*ease;
+     dialUp+=(Math.Max(0,upTarget)-dialUp)*ease;
+     if(!cockpit.IsDisposed&&cockpit.Visible)cockpit.Invalidate();
+     else if(Visible&&!compact&&page==1)Invalidate(Pixels.Bounds(8,101,354,150));
+    };
+    try{
+     cockpit.Show(this);
+     timer.Start();
+     await app.RunQuality(progress);
+    }finally{
+     timer.Stop();dialsRunning=false;
+     if(!cockpit.IsDisposed)cockpit.Close();
+     if(!IsDisposed)Invalidate();
+    }
+   }
+  }
+  void DrawDials(Graphics g){
+   DrawDial(g,99,false,dialDown,downTarget);
+   DrawDial(g,271,true,dialUp,upTarget);
+   Type(g,DialCaption,12,225,346,23,13,Muted,true,true);
+  }
+  void DrawDial(Graphics g,int cx,bool upload,double speed,double target){
+   Color accent=upload?SmallAccent:Primary;
+   int cy=186;
+   double fraction=Math.Min(1,Math.Log10(1+speed)/3);
+   if(dialPhase==0){
+    double t=Math.Max(0,Math.Min(1,(dialTime-(upload?120:0))/1200.0));
+    fraction=Math.Pow(Math.Sin(Math.PI*t),2);
+   }
+   Type(g,upload?"UPLOAD":"DOWNLOAD",cx-80,102,160,22,12,accent,true,true);
+   var rim=new Rectangle(cx-56,cy-56,112,112);
+   using(var track=new Pen(Rule,6))
+   using(var glow=new Pen(Color.FromArgb(42,accent),11))
+   using(var arc=new Pen(accent,5)){
+    track.StartCap=track.EndCap=arc.StartCap=arc.EndCap=LineCap.Round;
+    g.DrawArc(track,rim,170,200);
+    if(fraction>0.001){
+     g.DrawArc(glow,rim,170,(float)(200*fraction));
+     g.DrawArc(arc,rim,170,(float)(200*fraction));
+    }
+   }
+   using(var ticks=new Pen(Muted,1)){
+    for(int i=0;i<=30;i++){
+     double angle=(170+i*200.0/30)*Math.PI/180;
+     float x=(float)Math.Cos(angle),y=(float)Math.Sin(angle);
+     int r=i%5==0?41:46;
+     ticks.Width=i%5==0?2:1;
+     g.DrawLine(ticks,cx+x*r,cy+y*r,cx+x*50,cy+y*50);
+    }
+   }
+   double a=(170+200*fraction)*Math.PI/180;
+   float dx=(float)Math.Cos(a),dy=(float)Math.Sin(a);
+   using(var needle=new SolidBrush(dark?C("FF8869"):C("D74223")))
+    g.FillPolygon(needle,new[]{new PointF(cx+dx*48,cy+dy*48),new PointF(cx+dy*3,cy-dx*3),new PointF(cx-dy*3,cy+dx*3)});
+   Dot(g,accent,cx,cy,5);Dot(g,Paper,cx,cy,2);
+   string number=target<0?"—":(!upload&&estimatedDown?"~":"")+target.ToString("0.00");
+   Type(g,number+" Mbps",cx-84,197,168,28,18,Ink,true,true);
+  }
   void LastTest(Graphics g){
+   if(dialsRunning&&app.current.level>=0&&app.testMessage==""){DrawDials(g);return;}
    var r=app.results.FirstOrDefault(x=>x.Network==app.current.name&&x.AccessPoint==app.current.id&&app.current.id!="");
    if(app.measuring||r==null||app.testMessage!=""||app.current.level<0){
     string title=app.current.level<0?"No Wi-Fi connection":app.measuring?"Testing your connection":app.testMessage!=""?"Test update":"No test here yet";
@@ -211,7 +297,7 @@ partial class Radar {
      Box(g,new Rectangle(20,204,327,6),3,Rule);
      int x=Math.Abs((Environment.TickCount-app.started)/85%500-250);
      Box(g,new Rectangle(20+x,204,77,6),3,Primary);
-    }else if(r==null&&app.current.level>=0)Type(g,"One test uses about 530 KB.",19,191,334,25,13,Muted);
+    }else if(r==null&&app.current.level>=0)Type(g,"One test uses up to 9 MB.",19,191,334,25,13,Muted);
     return;
    }
    var q=r.Data;

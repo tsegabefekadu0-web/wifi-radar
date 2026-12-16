@@ -269,7 +269,7 @@ partial class Radar : Form {
   Txt(g,running?"Hold still":metric.SelectedIndex==0?"Higher is better":metric.SelectedIndex<3?"Faster is better":"Lower is better",744,102,204,16,mint,true);
   Txt(g,"Spot name (optional)",496,156,430,14,white,true);
   if(running){Fill(g,line,496,245,442,5);Fill(g,mint,496,245,44*samples.Count,5);}
-  Txt(g,notice==""?(metric.SelectedIndex==0?"Each test averages 10 signal readings.":"Tests speed and delay using about 530 KB."):notice,496,255,447,15,mint,true);
+  Txt(g,notice==""?(metric.SelectedIndex==0?"Each test averages 10 signal readings.":"Tests speed and delay using up to 9 MB."):notice,496,255,447,15,mint,true);
   var scores=Scores();
   Txt(g,"Your spots",496,324,315,20,white,true);
   if(scores.Count==0){

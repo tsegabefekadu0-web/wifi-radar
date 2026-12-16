@@ -104,12 +104,12 @@ partial class Radar {
   }
   if(tray.Visible)tray.Text=current.level<0?"Wi-Fi Radar - disconnected":(current.name.Length>42?current.name.Substring(0,42):current.name)+"  /  "+current.level+"%";
  }
- async Task RunQuality(){
+ async Task RunQuality(IProgress<Quality.Reading> progress=null){
   if(measuring||current.level<0||target!="")return;
   var name=current.name;var ap=current.id;var version=connectionVersion;
   testMessage="";started=Environment.TickCount;measuring=true;SyncControls();
   try{
-   var quality=await Task.Run(()=>Quality.Measure());
+   var quality=await Task.Run(()=>Quality.Measure(progress));
    if(IsDisposed)return;
    if(version!=connectionVersion||name!=current.name||current.level<0){
     testMessage="Wi-Fi or access point changed. Test again.";return;

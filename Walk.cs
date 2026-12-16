@@ -44,7 +44,7 @@ partial class Radar {
    AutoScaleMode=AutoScaleMode.None;BackColor=bg;ForeColor=white;DoubleBuffered=true;
    FormBorderStyle=FormBorderStyle.FixedDialog;StartPosition=FormStartPosition.CenterScreen;
    MaximizeBox=false;ShowInTaskbar=false;Icon=owner.Icon;
-   speed.SetBounds(30,448,425,36);speed.Text="Rank by download speed instead  (about 2.7 MB)";
+   speed.SetBounds(30,448,425,36);speed.Text="Rank by download speed instead  (up to 45 MB)";
    speed.Font=new Font("Segoe UI",14,GraphicsUnit.Pixel);Controls.Add(speed);
    ButtonAt(main,24,196);ButtonAt(skip,230,112);ButtonAt(stop,352,104);
    main.BackColor=blue;main.ForeColor=panel;
