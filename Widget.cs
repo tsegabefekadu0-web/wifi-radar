@@ -54,7 +54,7 @@ partial class Radar {
    pin.Click+=delegate{SetPin(!TopMost);};
    size.Click+=delegate{LayoutWidget(!compact);Save();};
    more.Click+=delegate{menu.Show(more,new Point(0,more.Height));};
-   details.Click+=delegate{Open(View.Spots);};
+   details.Click+=delegate{if(!Busy)app.Guide();};
    test.Click+=async delegate{
     if(Busy)return;
     if(app.current.level<0){Connect();return;}
@@ -65,7 +65,7 @@ partial class Radar {
    onTop.Click+=delegate{SetPin(!TopMost);};
    small.Click+=delegate{LayoutWidget(!compact);Save();};
    tips.SetToolTip(test,"Measure download, upload and delay using about 530 KB.");
-   tips.SetToolTip(details,"Compare spots by signal strength, download speed or latency.");
+   tips.SetToolTip(details,"Follow live signal changes as you move. No pins needed.");
    menu.Renderer=new MenuTheme();
    menu.Font=new Font("Segoe UI",10);
    menu.BackColor=panel;menu.ForeColor=white;
@@ -78,6 +78,7 @@ partial class Radar {
    });
    menu.Items.Add(new ToolStripSeparator());
    menu.Items.Add("All tools",null,delegate{LayoutWidget(false);SelectPanel(2);Reveal();Save();});
+   menu.Items.Add("Room map",null,delegate{Open(View.Spots);});
    menu.Items.Add("Open dashboard",null,delegate{Open(View.Home);});
    menu.Items.Add(new ToolStripSeparator());
    menu.Items.Add("Hide widget",null,delegate{Hide();});

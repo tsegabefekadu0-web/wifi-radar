@@ -89,6 +89,7 @@ partial class Radar {
   tones.Visible=check.Visible=doctorButton.Visible=historyButton.Visible=home;
   metric.Visible=view==View.Spots;metric.Enabled=target==""&&!measuring;
   bool available=!measuring&&target==""&&!finder.Connecting&&!dialogOpen;
+  walkButton.Visible=view==View.Spots;walkButton.Enabled=available;
   doctorButton.Enabled=available&&current.level>=0;
   historyButton.Enabled=available;
   check.Enabled=available&&current.level>=0;

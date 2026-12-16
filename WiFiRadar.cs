@@ -13,7 +13,7 @@ partial class Radar : Form {
  [DllImport("wlanapi.dll")] static extern int WlanOpenHandle(uint version,IntPtr p,out uint v,out IntPtr h);
  [DllImport("wlanapi.dll")] static extern int WlanScan(IntPtr h,ref Guid g,IntPtr a,IntPtr b,IntPtr c);
  [DllImport("wlanapi.dll")] static extern int WlanCloseHandle(IntPtr h,IntPtr p);
- class Signal { public string name="",band="",ch="",id=""; public int level=-1,X=-1,Y=-1; public Quality Test; }
+ class Signal { public string name="",band="",ch="",id=""; public int level=-1,X=-1,Y=-1; public Quality Test; public ulong Seen; }
  static string Read(string command){
  var p=new ProcessStartInfo("netsh.exe","wlan show "+command){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,StandardOutputEncoding=Encoding.GetEncoding(System.Globalization.CultureInfo.CurrentCulture.TextInfo.OEMCodePage)};
  using(var proc=Process.Start(p)){var result=proc.StandardOutput.ReadToEnd();proc.WaitForExit();return result;}
@@ -95,6 +95,7 @@ partial class Radar : Form {
  box.AccessibleName="Spot name, optional";Controls.Add(box);
  ButtonStyle(save,"Test this spot",735,189,203);save.BackColor=blue;save.ForeColor=panel;
  SetupFinder();SetupDashboard();
+ ButtonStyle(walkButton,"Spot radar",186,81,125);walkButton.Click+=delegate{Guide();};
  ButtonStyle(remove,"Undo last",818,318,120);
  ButtonStyle(back,"Previous",716,542,106);ButtonStyle(forward,"Next",832,542,106);
  foreach(var b in new[]{remove,back,forward}){b.BackColor=line;b.ForeColor=white;}
@@ -174,6 +175,12 @@ partial class Radar : Form {
   if(target!=""){target="";notice="Access point changed. Test again.";}
  }
  current=next;
+ if(walk!=null)walk.Tick(next);
+ search.Sample(next);
+ if(locator!=null){
+  locator.AccessibleDescription=search.Title+" · "+search.nearby;
+  locator.Invalidate();
+ }
  PlaySignal();
  if(next.level>=0){history.Add(next.level);if(history.Count>44)history.RemoveAt(0);}
  if(target!=""){
@@ -200,9 +207,11 @@ partial class Radar : Form {
  });
  if(IsDisposed)return;
  UpdateReading(reading);
+ if(!testing&&reading.level>=0&&!measuring&&target==""&&!finder.Connecting&&
+    (locator!=null||(!dialogOpen&&!(Visible&&nearby))))search.Scan(adapter);
  if(!measuring&&!dialogOpen&&target=="")finder.AutoTick(adapter,disconnected,reading.level>=0);
  if(phase==0&&Visible&&nearby&&!measuring&&!dialogOpen&&target=="")scanNote=RequestScan(adapter)?"Scanning...":"Cached results";
- if(Visible&&nearby&&(phase==0||phase==4)){
+ if(!dialogOpen&&Visible&&nearby&&(phase==0||phase==4)){
   try{
    scanResults=await System.Threading.Tasks.Task.Run(()=>NativeNearby(adapter)??Nearby(Read("networks mode=bssid")));
    if(phase==4&&scanNote=="Scanning...")scanNote="Updated "+DateTime.Now.ToString("HH:mm:ss");

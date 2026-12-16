@@ -2,10 +2,14 @@
 $ErrorActionPreference="Stop"
 Set-Location $PSScriptRoot
 $csc='C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-$src=@("WiFiRadar.cs","Dashboard.cs","RoomMap.cs","NativeMonitor.cs","Quality.cs","Finder.cs","WifiApi.cs","Doctor.cs","History.cs","Insights.cs","Traffic.cs","Widget.cs","WidgetPanel.cs","Theme.cs","Pixels.cs","Details.cs")
+$src=@("WiFiRadar.cs","Dashboard.cs","RoomMap.cs","NativeMonitor.cs","Quality.cs","Finder.cs","WifiApi.cs","Doctor.cs","History.cs","Insights.cs","Traffic.cs","Widget.cs","WidgetPanel.cs","Theme.cs","Walk.cs","Pixels.cs","Details.cs")
+$src+="Locator.cs"
 & $csc /nologo /win32manifest:Radar.manifest /target:winexe /optimize+ /win32icon:Radar.ico /out:WiFiRadar.exe $src
 if($LASTEXITCODE -ne 0){throw "Build failed"}
 if($BuildOnly){return}
+& $csc /nologo /win32manifest:Radar.manifest /out:WalkTest.exe /main:WalkTest $src WalkTest.cs
+if($LASTEXITCODE -eq 0){ .\WalkTest.exe }
+if($LASTEXITCODE -ne 0){throw 'Walk tests failed'}
 & $csc /nologo /win32manifest:Radar.manifest /out:WidgetTest.exe /win32icon:Radar.ico /main:WidgetTest $src WidgetTest.cs
 if($LASTEXITCODE -eq 0){ .\WidgetTest.exe }
 if($LASTEXITCODE -ne 0){throw 'Widget tests failed'}

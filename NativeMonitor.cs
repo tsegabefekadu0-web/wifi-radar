@@ -110,7 +110,7 @@ partial class Radar
                     break;
                 }
                 if (item.Quality < 0 || item.Quality > 100) continue;
-                var signal = new Signal { name = item.Name.Display(), id = mac, level = item.Quality };
+                var signal = new Signal { name = item.Name.Display(), id = mac, level = item.Quality, Seen = item.HostTimestamp };
                 SetFrequency(signal, item.FrequencyKHz);
                 results.Add(signal);
             }

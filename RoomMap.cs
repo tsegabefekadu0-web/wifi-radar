@@ -75,7 +75,7 @@ partial class Radar
     void DrawRoom(Graphics g)
     {
         Card(g, 22, 68, 430, 527);
-        Txt(g, "Room map", 45, 85, 235, 23, white, true);
+        Txt(g, "Room map", 45, 86, 139, 21, white, true);
         Txt(g, current.level < 0 ? "Offline" : "Live   " + current.level + "%", 330, 90, 110, 16, mint, true);
         bool placed = mapX >= 0 && mapY >= 0;
         string hint = target != "" ? "Hold still until the test finishes."

@@ -111,7 +111,7 @@ partial class Radar {
    actions[4].Click+=delegate{app.BlockingDialog(app.OpenHistory);};
    actions[5].Click+=delegate{SwitchTheme();};
    Make(test,3,"Test internet",16,253,165,43);
-   Make(details,4,"Find a spot",189,253,165,43);
+   Make(details,4,"Spot radar",189,253,165,43);
    SetTheme();
   }
   void SetTheme(){
@@ -137,7 +137,7 @@ partial class Radar {
    test.AccessibleName=test.Text;
    tips.SetToolTip(pin,TopMost?"Unpin widget":"Keep widget on top");
    tips.SetToolTip(test,app.current.level<0?"Choose an available network":"Measure speed and latency using about 530 KB.");
-   details.Enabled=app.Enabled&&(!app.measuring||app.target!="");
+   details.Enabled=!Busy;
    actions[0].Enabled=actions[1].Enabled=app.Enabled;
    actions[2].Enabled=actions[4].Enabled=!Busy;
    actions[3].Enabled=!Busy&&app.current.level>=0;
@@ -151,7 +151,8 @@ partial class Radar {
     Dot(g,Color.White,34,37,2);
    }
    Type(g,online?app.current.name:"Disconnected",61,8,compact?122:179,23,compact?15:17,Ink,true);
-   Type(g,online?app.current.band+"   ·   Ch "+app.current.ch:"Choose a network",61,30,177,21,13f,Muted);
+   bool guiding=app.search.active&&app.search.cue!=Search.Cue.Wait&&app.search.cue!=Search.Cue.Explore;
+   Type(g,online?(guiding?app.search.Title:app.current.band+"   ·   Ch "+app.current.ch):"Choose a network",61,30,compact?122:177,21,13f,guiding?SmallAccent:Muted);
    if(compact){
     Type(g,online?q+"%":"—",181,6,61,34,19,Primary,true,true);
     for(int i=0;i<5;i++){

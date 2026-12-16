@@ -16,7 +16,11 @@ The widget opens near the top-right corner. Drag it to move it, use the pin to k
 ## What to try
 
 - **Live** shows signal strength and the traffic currently passing through the Wi-Fi adapter. Select **Test internet** to measure speed and latency. **Last test** shows the latest result for this access point.
-- **Find a spot** lets you mark positions on a grid and compare readings. Dots are measured values. Shading estimates coverage nearby.
+- **Spot radar** starts automatically and keeps running with the widget hidden or collapsed. Walk slowly in any clear direction. The compact widget shows changes of four signal points or more. An up arrow suggests continuing in your current direction. A down arrow suggests turning back. A steady reading gives no directional information. The app cannot see your movement, measure distant locations or determine a bearing from a stationary scan.
+- The radar filters the connected signal with three-reading medians and clears the peak on connection changes. It requests a nearby scan about every 15 seconds during normal monitoring. The strongest nearby access point is reported separately and may belong to another network. No network is joined by the radar. **Pause** stops the search until you resume or restart the app. **Back to widget** leaves it running.
+- **Timed walk** automatically compares your starting point and four nearby spots. Carry the laptop two steps in each indicated direction. Hold still for each reading and return to the start between moves. Use **Pause** for extra time or **Skip** for a blocked path.
+- The walk uses the median of five signal readings per spot. Optionally rank by download speed instead (about 2.7 MB for five internet tests, saved in History). The guide favors staying put unless the improvement reaches four signal points or exceeds 10% in speed.
+- **Find Spot** lets you mark positions on a grid and compare readings. Dots are measured values. Shading estimates coverage nearby.
 - **Tools** opens the dashboard, nearby radar, network diagnostics, connection manager, history, and theme controls. The radar represents strength, not physical direction.
 - **Smart Connect** asks before joining open Wi-Fi. Automatic reconnection and roaming are separate, optional settings for eligible secured profiles saved in Windows. Switching networks can interrupt calls.
 
