@@ -1,0 +1,17 @@
+# Local captures can include Wi-Fi names and access point identifiers.
+*.png
+*.tsv
+*.settings
+*.log
+*.tmp
+*.exe
+*.pdb
+*.user
+.vs/
+bin/
+obj/
+before-*/
+WiFiRadar.before-*.txt
+WiFi-Spot-Test.cmd
+pstack/
+poteto-mode.md
